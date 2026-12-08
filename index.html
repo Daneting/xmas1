@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎄 2026 聖誕交換禮物活動｜交換幸福計畫 🎁</title>
+  <title>🎄 聖誕交換禮物活動｜形容詞秘密配對 🎁</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -33,15 +33,15 @@
 <body class="pb-16">
   <!-- Header -->
   <header class="pt-8 pb-6 px-4 text-center max-w-2xl mx-auto">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/50 border border-red-500/40 text-red-200 text-xs font-medium mb-3">
-      <span>🎅 4人限定秘密任務</span>
+    <div id="topBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/50 border border-red-500/40 text-red-200 text-xs font-medium mb-3">
+      <span>🎅 <span id="badgeCount">4</span>人秘密任務</span>
       <span>•</span>
-      <span>預算 NT$800 以下</span>
+      <span>預算 <span id="badgeBudget">NT$800</span> 以下</span>
     </div>
     <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-200 drop-shadow">
-      🎄 2026 聖誕交換禮物活動 🎁
+      🎄 聖誕交換禮物活動 🎁
     </h1>
-    <p class="text-lg sm:text-xl font-bold text-emerald-300 mt-1">｜交換幸福計畫｜</p>
+    <p class="text-lg sm:text-xl font-bold text-emerald-300 mt-1">｜形容詞秘密配對計畫｜</p>
     <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-md mx-auto leading-relaxed">
       透過一個形容詞，猜猜對方最近需要什麼，也讓收到禮物的人感受到一點小小的驚喜！
     </p>
@@ -49,7 +49,7 @@
     <!-- Mode Switcher -->
     <div class="mt-5 inline-flex p-1 rounded-xl bg-black/40 border border-white/10">
       <button id="btnModeOnline" onclick="switchMode('online')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow">
-        ☁️ 線上多人同步模式
+        ☁️ 多人雲端同步模式
       </button>
       <button id="btnModeLocal" onclick="switchMode('local')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
         📱 單機輪流傳閱模式
@@ -58,32 +58,97 @@
   </header>
 
   <main class="max-w-2xl mx-auto px-4 space-y-6">
-    <!-- Online Room Control -->
-    <section id="onlineRoomPanel" class="glass-card rounded-2xl p-5 gold-border">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <!-- Online Room & Cloud DB Control -->
+    <section id="onlineRoomPanel" class="glass-card rounded-2xl p-5 gold-border space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold text-amber-300 flex items-center gap-1.5">
-            <span>🔗 連線房間設定</span>
-            <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">已連線</span>
+          <h2 class="text-base font-bold text-amber-300 flex items-center gap-2">
+            <span>☁️ 雲端房間與跨裝置同步</span>
+            <span id="syncBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">尚未設定資料庫</span>
           </h2>
-          <p class="text-xs text-slate-300 mt-0.5">輸入相同的 6 碼房間代碼，4 個人就能在各自手機上匿名登記與開獎！</p>
+          <p class="text-xs text-slate-300 mt-0.5">主揪貼上 Firebase 網址並按「複製邀請」，朋友點專屬網址就會自動連上同一個雲端資料庫！</p>
         </div>
         <button onclick="createNewRoom()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition">
-          ✨ 建立新房間
+          ✨ 換新房間代碼
         </button>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="roomCodeInput" type="text" maxlength="6" placeholder="輸入 6 碼房間代碼 (例如: XMAS26)"
-          class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:border-amber-400" />
-        <button onclick="joinRoom()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
-          進入房間
-        </button>
-        <button onclick="copyInviteText()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold text-sm transition flex items-center justify-center gap-1">
-          <span>📋 複製邀請</span>
-        </button>
+      <!-- Firebase URL Input -->
+      <div class="p-3.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-emerald-300">1️⃣ 雲端虛擬資料庫網址（Firebase Realtime Database）</label>
+          <button type="button" onclick="toggleDbHelp()" class="text-[11px] text-amber-300 underline hover:text-amber-200">
+            怎麼取得免費網址？
+          </button>
+        </div>
+        <div id="dbHelpBox" class="hidden p-2.5 rounded-lg bg-slate-900/90 border border-white/10 text-[11px] text-slate-300 space-y-1 leading-relaxed">
+          <div>1. 前往 <span class="text-amber-300 font-mono">console.firebase.google.com</span> 建立免費專案。</div>
+          <div>2. 左側選單點 <strong>Build → Realtime Database → Create Database</strong>，安全性選 <strong>Start in test mode</strong>（規則 read/write 為 true）。</div>
+          <div>3. 複製上方網址（例如 <span class="text-emerald-300 font-mono">https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app</span>）貼到下方並按儲存！</div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="dbUrlInput" type="url" placeholder="貼上 https://你的專案-default-rtdb.firebaseio.com"
+            class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-emerald-400" />
+          <button onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shrink-0">
+            🔗 儲存並連線
+          </button>
+        </div>
       </div>
-      <div id="roomStatusMsg" class="text-xs text-emerald-300 mt-2 hidden"></div>
+
+      <!-- Room Code & Invite -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-300">2️⃣ 房間代碼與分享連結</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="roomCodeInput" type="text" maxlength="6" placeholder="輸入 6 碼房間代碼"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:border-amber-400" />
+          <button onclick="joinRoom()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+            進入 / 立即同步
+          </button>
+          <button onclick="copyInviteText()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold text-sm transition flex items-center justify-center gap-1">
+            <span>📋 複製邀請</span>
+          </button>
+        </div>
+      </div>
+      <div id="roomStatusMsg" class="text-xs text-emerald-300 hidden"></div>
+    </section>
+
+    <!-- Custom Activity Settings (Count & Budget) -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-amber-300">⚙️ 自訂活動人數與預算</h2>
+        <span id="settingsLockHint" class="text-[11px] text-slate-400">抽籤前可隨時調整</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1.5">參加人數（2～20 人）</label>
+          <div class="flex items-center gap-2">
+            <input id="settingCountInput" type="number" min="2" max="20" value="4"
+              onchange="updateSettings()"
+              class="w-24 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+            <div class="flex gap-1.5 flex-wrap">
+              <button type="button" onclick="quickSetCount(4)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">4人</button>
+              <button type="button" onclick="quickSetCount(6)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">6人</button>
+              <button type="button" onclick="quickSetCount(8)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">8人</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1.5">禮物預算上限（NT$）</label>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-amber-300 font-bold">NT$</span>
+            <input id="settingBudgetInput" type="number" min="0" step="50" value="800"
+              onchange="updateSettings()"
+              class="w-28 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+            <div class="flex gap-1.5 flex-wrap">
+              <button type="button" onclick="quickSetBudget(500)" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">$500</button>
+              <button type="button" onclick="quickSetBudget(800)" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">$800</button>
+              <button type="button" onclick="quickSetBudget(1000)" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/40 text-xs">$1000</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Rules Accordion -->
@@ -98,11 +163,15 @@
         <div class="grid sm:grid-cols-2 gap-3 pt-2">
           <div class="p-3 rounded-xl bg-black/30 border border-white/5">
             <div class="font-bold text-amber-300 mb-1">一、人數與預算</div>
-            <p class="text-slate-300 text-xs leading-relaxed">共 <strong class="text-white">4 人</strong>參加，每人準備一份 <strong class="text-white">NT$800 以下</strong> 的禮物（實用、有趣或能帶來驚喜）。</p>
+            <p class="text-slate-300 text-xs leading-relaxed">
+              共 <strong id="ruleCountText" class="text-white">4 人</strong>參加，每人準備一份 <strong id="ruleBudgetText" class="text-white">NT$800 以下</strong> 的禮物（實用、有趣或能帶來驚喜）。
+            </p>
           </div>
           <div class="p-3 rounded-xl bg-black/30 border border-white/5">
             <div class="font-bold text-amber-300 mb-1">二、形容詞許願規則</div>
-            <p class="text-slate-300 text-xs leading-relaxed">寫下一個「最近自己需要的東西」的形容詞，<strong class="text-red-300">不能直接透露商品名</strong>，也不能直接問對方想要什麼！</p>
+            <p class="text-slate-300 text-xs leading-relaxed">
+              寫下一個「最近自己需要的東西」的形容詞，<strong class="text-red-300">不能直接透露商品名</strong>，也不能直接問對方想要什麼！
+            </p>
           </div>
         </div>
         <div class="p-3 rounded-xl bg-black/30 border border-white/5">
@@ -110,7 +179,7 @@
           <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
             <li>包裝好禮物並附上一張小卡片，透過郵寄或超商店到店寄給抽中的對象。</li>
             <li>收到禮物後約定同一天一起開箱，猜猜看送禮者是誰！</li>
-            <li><span class="text-amber-200">小約定：</span>不超過 NT$800、不送二手物品（全新未使用除外）、不暴雷、用心挑選最重要！</li>
+            <li><span class="text-amber-200">小約定：</span>金額不超過 <span id="ruleBudgetSmall" class="font-bold">NT$800</span>、不送二手物品（全新未使用除外）、不暴雷、用心挑選最重要！</li>
           </ul>
         </div>
       </div>
@@ -123,17 +192,20 @@
           <span>👥 參加者許願池</span>
           <span id="participantCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">0 / 4 人</span>
         </h2>
-        <button onclick="resetRoomConfirm()" class="text-xs text-slate-400 hover:text-red-300 underline">
-          清空重置
-        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="manualRefresh()" class="text-xs text-emerald-300 hover:text-emerald-200 underline">
+            🔄 重新整理
+          </button>
+          <button onclick="resetRoomConfirm()" class="text-xs text-slate-400 hover:text-red-300 underline">
+            清空重置
+          </button>
+        </div>
       </div>
 
-      <!-- 4 Slots Grid -->
-      <div id="slotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-        <!-- Rendered by JS -->
-      </div>
+      <!-- Slots Grid -->
+      <div id="slotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
 
-      <!-- Registration Form (Shown when < 4 participants and not drawn) -->
+      <!-- Registration Form -->
       <div id="registerBox" class="mt-4 pt-4 border-t border-white/10">
         <h3 class="text-sm font-bold text-emerald-300 mb-3">✍️ 登記你的秘密許願形容詞</h3>
         <div class="space-y-3">
@@ -145,7 +217,7 @@
             </div>
             <div>
               <label class="block text-xs text-slate-300 mb-1">設定 4 位數開獎密碼 (PIN) *</label>
-              <input id="inputPin" type="password" inputmode="numeric" maxlength="4" placeholder="例如：1225（抽籤後看結果用）"
+              <input id="inputPin" type="password" inputmode="numeric" maxlength="4" placeholder="例如：1225"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white font-mono focus:outline-none focus:border-emerald-400" />
             </div>
           </div>
@@ -168,21 +240,21 @@
           </div>
 
           <div>
-            <label class="block text-xs text-slate-300 mb-1">收件資訊（7-11 / 全家店到店門市、電話或郵寄地址）*</label>
-            <input id="inputShipping" type="text" maxlength="80" placeholder="僅抽中要送禮給你的人看得到！例如：7-11 鳳山門市 / 0912-345-678"
+            <label class="block text-xs text-slate-300 mb-1">收件資訊（超商店到店門市、電話或郵寄地址）*</label>
+            <input id="inputShipping" type="text" maxlength="80" placeholder="僅抽中要送禮給你的人看得到！"
               class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white focus:outline-none focus:border-emerald-400" />
           </div>
 
-          <button onclick="addParticipant()" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm shadow-lg shadow-red-950/50 transition">
+          <button id="submitBtn" onclick="addParticipant()" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm shadow-lg shadow-red-950/50 transition">
             🎁 送出我的許願形容詞
           </button>
         </div>
       </div>
 
-      <!-- Draw Action Box (Shown when == 4 participants and not drawn) -->
+      <!-- Draw Action Box -->
       <div id="drawActionBox" class="hidden mt-4 pt-4 border-t border-white/10 text-center space-y-3">
         <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm">
-          🎉 4 位參加者已全數集結！所有形容詞已公開，準備好進行秘密匿名配對了嗎？
+          🎉 參加者已全數集結！所有形容詞已公開，準備好進行秘密匿名配對了嗎？
         </div>
         <button onclick="executeSecretDraw()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-black text-base shadow-lg shadow-amber-950/50 transition animate-float">
           🎲 啟動聖誕秘密配對抽籤！
@@ -190,7 +262,7 @@
       </div>
     </section>
 
-    <!-- Secret Reveal Box (Shown after draw is complete) -->
+    <!-- Secret Reveal Box -->
     <section id="revealSection" class="hidden glass-card rounded-2xl p-5 gold-border space-y-4">
       <div class="text-center">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold mb-2">
@@ -203,9 +275,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-slate-300 mb-1">我是誰？</label>
-          <select id="revealUserSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm text-white focus:outline-none focus:border-amber-400">
-            <!-- Populated by JS -->
-          </select>
+          <select id="revealUserSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm text-white focus:outline-none focus:border-amber-400"></select>
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">輸入你的 4 位數密碼</label>
@@ -244,7 +314,7 @@
           <div class="font-bold">✅ 送禮前小檢查：</div>
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" class="accent-emerald-500" />
-            <span>禮物金額在 <strong>NT$800 以下</strong>，且為全新未使用</span>
+            <span>禮物金額在 <strong id="cardBudgetText">NT$800</strong> 以下，且為全新未使用</span>
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" class="accent-emerald-500" />
@@ -256,38 +326,88 @@
   </main>
 
   <footer class="text-center text-xs text-slate-400 mt-10 px-4">
-    🎄 2026 聖誕交換禮物活動｜交換幸福計畫 • 願每份用心都能帶來驚喜 ✨
+    🎄 聖誕交換禮物活動｜形容詞秘密配對計畫 • 願每份用心都能帶來驚喜 ✨
   </footer>
 
   <script>
-    // State Management (Supports both Online Sync via kvdb.io free bucket & LocalStorage fallback)
-    const APP_PREFIX = "xmas2026_happiness_plan_";
+    const APP_PREFIX = "xmas_gift_cloud_";
+    // 若想直接寫死你的 Firebase 網址，也可以貼在下方引號內，例如: "https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app"
+    const DEFAULT_FIREBASE_URL = "";
+
     let currentMode = "online";
     let roomCode = "";
+    let firebaseBaseUrl = "";
     let pollTimer = null;
     let state = {
-      participants: [], // { id, name, pin, adj, shipping }
-      assignments: null, // { giverId: receiverId }
+      targetCount: 4,
+      budget: 800,
+      participants: [],
+      assignments: null,
       drawnAt: null
     };
 
-    // Initialize
     window.addEventListener("DOMContentLoaded", () => {
       const urlParams = new URLSearchParams(window.location.search);
       const paramRoom = urlParams.get("room");
-      const savedRoom = localStorage.getItem(APP_PREFIX + "last_room");
+      const paramDb = urlParams.get("db");
 
-      if (paramRoom) {
-        roomCode = paramRoom.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-      } else if (savedRoom) {
-        roomCode = savedRoom;
-      } else {
-        roomCode = generateRoomCode();
+      const savedRoom = localStorage.getItem(APP_PREFIX + "last_room");
+      const savedDb = localStorage.getItem(APP_PREFIX + "firebase_url");
+
+      roomCode = paramRoom
+        ? paramRoom.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)
+        : (savedRoom || generateRoomCode());
+
+      firebaseBaseUrl = cleanFirebaseUrl(paramDb || savedDb || DEFAULT_FIREBASE_URL);
+      if (firebaseBaseUrl) {
+        localStorage.setItem(APP_PREFIX + "firebase_url", firebaseBaseUrl);
       }
 
       document.getElementById("roomCodeInput").value = roomCode;
+      document.getElementById("dbUrlInput").value = firebaseBaseUrl;
+      updateShareUrlInBrowser();
       joinRoom(true);
     });
+
+    function cleanFirebaseUrl(raw) {
+      if (!raw) return "";
+      let u = raw.trim().replace(/\/+$/, "");
+      if (u.endsWith(".json")) {
+        u = u.slice(0, -5);
+      }
+      return u;
+    }
+
+    function updateShareUrlInBrowser() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", roomCode);
+        if (firebaseBaseUrl) {
+          url.searchParams.set("db", firebaseBaseUrl);
+        } else {
+          url.searchParams.delete("db");
+        }
+        window.history.replaceState({}, "", url);
+      } catch (e) {}
+    }
+
+    function toggleDbHelp() {
+      document.getElementById("dbHelpBox").classList.toggle("hidden");
+    }
+
+    async function saveDbUrl() {
+      const raw = document.getElementById("dbUrlInput").value;
+      const cleaned = cleanFirebaseUrl(raw);
+      if (!cleaned || !cleaned.startsWith("https://")) {
+        alert("請貼上正確的 https:// 開頭 Firebase Realtime Database 網址！");
+        return;
+      }
+      firebaseBaseUrl = cleaned;
+      document.getElementById("dbUrlInput").value = firebaseBaseUrl;
+      localStorage.setItem(APP_PREFIX + "firebase_url", firebaseBaseUrl);
+      updateShareUrlInBrowser();
+      await joinRoom(false);
+    }
 
     function generateRoomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -296,6 +416,46 @@
         code += chars.charAt(Math.floor(Math.random() * chars.length));
       }
       return code;
+    }
+
+    function quickSetCount(n) {
+      document.getElementById("settingCountInput").value = n;
+      updateSettings();
+    }
+
+    function quickSetBudget(b) {
+      document.getElementById("settingBudgetInput").value = b;
+      updateSettings();
+    }
+
+    async function updateSettings() {
+      if (state.assignments) {
+        alert("已完成抽籤，若要修改人數或預算請先按「清空重置」。");
+        syncSettingsInputs();
+        return;
+      }
+
+      let count = parseInt(document.getElementById("settingCountInput").value, 10);
+      let budget = parseInt(document.getElementById("settingBudgetInput").value, 10);
+
+      if (isNaN(count) || count < 2) count = 2;
+      if (count > 20) count = 20;
+      if (isNaN(budget) || budget < 0) budget = 800;
+
+      if (state.participants.length > count) {
+        alert(`目前已有 ${state.participants.length} 人登記，人數上限不能低於目前登記人數！`);
+        count = state.participants.length;
+      }
+
+      state.targetCount = count;
+      state.budget = budget;
+      syncSettingsInputs();
+      await saveState();
+    }
+
+    function syncSettingsInputs() {
+      document.getElementById("settingCountInput").value = state.targetCount;
+      document.getElementById("settingBudgetInput").value = state.budget;
     }
 
     function switchMode(mode) {
@@ -322,7 +482,7 @@
     function createNewRoom() {
       const newCode = generateRoomCode();
       document.getElementById("roomCodeInput").value = newCode;
-      joinRoom();
+      joinRoom(false);
     }
 
     async function joinRoom(silent = false) {
@@ -333,64 +493,89 @@
       }
       roomCode = input;
       localStorage.setItem(APP_PREFIX + "last_room", roomCode);
+      updateShareUrlInBrowser();
 
-      // Update URL parameter safely
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set("room", roomCode);
-        window.history.replaceState({}, "", url);
-      } catch (e) {}
-
-      await fetchOnlineState();
+      const ok = await fetchOnlineState();
       render();
 
       if (!silent) {
-        showRoomMsg(`✅ 已進入房間【${roomCode}】，快把邀請文案傳給其他 3 位朋友吧！`);
+        if (firebaseBaseUrl && ok) {
+          showRoomMsg(`✅ 雲端資料庫連線成功！房間【${roomCode}】已即時同步，快按「📋 複製邀請」傳給朋友吧！`);
+        } else if (!firebaseBaseUrl) {
+          showRoomMsg(`⚠️ 尚未設定 Firebase 雲端網址，目前僅限同一台裝置儲存。請先在上方貼上 Firebase 網址！`);
+        }
       }
 
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
-        if (currentMode === "online") {
+        if (currentMode === "online" && firebaseBaseUrl) {
           await fetchOnlineState();
           render();
         }
-      }, 4000);
+      }, 3000);
+    }
+
+    async function manualRefresh() {
+      if (currentMode === "online") {
+        await fetchOnlineState();
+        render();
+        showRoomMsg("🔄 已向雲端資料庫重新讀取最新名單！");
+      }
     }
 
     function showRoomMsg(msg) {
       const el = document.getElementById("roomStatusMsg");
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 5000);
+      setTimeout(() => el.classList.add("hidden"), 6000);
     }
 
-    // Cloud Sync using public JSON blob store (with automatic LocalStorage backup)
+    function getEndpointUrl() {
+      return `${firebaseBaseUrl}/rooms/${roomCode}.json`;
+    }
+
     async function fetchOnlineState() {
       const badge = document.getElementById("syncBadge");
-      try {
-        const res = await fetch(`https://kvdb.io/A2v7x9K8pL3mQ5nR1tW4yZ/${APP_PREFIX}${roomCode}`, {
-          cache: "no-store"
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.participants)) {
-            state = data;
-            localStorage.setItem(APP_PREFIX + "room_" + roomCode, JSON.stringify(state));
-          }
-          badge.textContent = "☁️ 雲端已同步";
-          badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-        } else if (res.status === 404) {
-          // New room not saved yet
-          const cached = localStorage.getItem(APP_PREFIX + "room_" + roomCode);
-          state = cached ? JSON.parse(cached) : { participants: [], assignments: null, drawnAt: null };
-          badge.textContent = "🆕 新房間就緒";
-        }
-      } catch (err) {
-        // Fallback to local storage if network blocked
+      if (!firebaseBaseUrl) {
         const cached = localStorage.getItem(APP_PREFIX + "room_" + roomCode);
         if (cached) state = JSON.parse(cached);
-        badge.textContent = "⚠️ 離線暫存中";
-        badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        badge.textContent = "⚠️ 僅同裝置（未接雲端）";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        return false;
+      }
+
+      try {
+        const res = await fetch(getEndpointUrl(), { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          state = {
+            targetCount: data.targetCount || 4,
+            budget: data.budget ?? 800,
+            participants: Array.isArray(data.participants) ? data.participants : [],
+            assignments: data.assignments || null,
+            drawnAt: data.drawnAt || null
+          };
+          localStorage.setItem(APP_PREFIX + "room_" + roomCode, JSON.stringify(state));
+        } else {
+          // Empty room in Firebase -> reset to clean room state
+          state = {
+            targetCount: state.targetCount || 4,
+            budget: state.budget ?? 800,
+            participants: [],
+            assignments: null,
+            drawnAt: null
+          };
+        }
+        badge.textContent = "☁️ 多裝置雲端即時同步中";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        return true;
+      } catch (err) {
+        badge.textContent = "❌ 雲端連線失敗（請檢查規則 read/write）";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30";
+        return false;
       }
     }
 
@@ -398,26 +583,40 @@
       if (currentMode === "local") {
         localStorage.setItem(APP_PREFIX + "local_mode", JSON.stringify(state));
         render();
-        return;
+        return true;
       }
 
       localStorage.setItem(APP_PREFIX + "room_" + roomCode, JSON.stringify(state));
       render();
 
+      if (!firebaseBaseUrl) return false;
+
       try {
-        await fetch(`https://kvdb.io/A2v7x9K8pL3mQ5nR1tW4yZ/${APP_PREFIX}${roomCode}`, {
-          method: "POST",
+        const res = await fetch(getEndpointUrl(), {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state)
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const badge = document.getElementById("syncBadge");
+        badge.textContent = "☁️ 多裝置雲端即時同步中";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        return true;
       } catch (err) {
-        console.warn("Cloud save fallback to local:", err);
+        alert("⚠️ 寫入雲端資料庫失敗！請確認 Firebase Realtime Database 的 Rules 已將 read 和 write 設為 true。");
+        return false;
       }
     }
 
     function loadLocalState() {
       const saved = localStorage.getItem(APP_PREFIX + "local_mode");
-      state = saved ? JSON.parse(saved) : { participants: [], assignments: null, drawnAt: null };
+      state = saved ? JSON.parse(saved) : {
+        targetCount: 4,
+        budget: 800,
+        participants: [],
+        assignments: null,
+        drawnAt: null
+      };
     }
 
     function toggleRules() {
@@ -432,8 +631,8 @@
     }
 
     async function addParticipant() {
-      if (state.participants.length >= 4) {
-        alert("參加人數已滿 4 人囉！");
+      if (state.participants.length >= state.targetCount) {
+        alert(`參加人數已滿 ${state.targetCount} 人囉！`);
         return;
       }
       if (state.assignments) {
@@ -449,35 +648,43 @@
       if (!name) return alert("請輸入你的暱稱或名字！");
       if (!/^\d{4}$/.test(pin)) return alert("請設定 4 位數字的開獎密碼（例如：1225）！");
       if (!adj) return alert("請寫下一個「最近自己需要的東西」的形容詞！");
-      if (!shipping) return alert("請填寫收件資訊（7-11/全家店到店門市或地址），抽中你的人才能寄禮物給你喔！");
+      if (!shipping) return alert("請填寫收件資訊，抽中你的人才能寄禮物給你喔！");
 
-      if (state.participants.some(p => p.name === name)) {
-        return alert("這個名字已經有人使用了，請換一個暱稱（例如加上小名）！");
-      }
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在同步至雲端...";
 
-      // Fetch latest online state first to avoid race condition
-      if (currentMode === "online") {
-        await fetchOnlineState();
-        if (state.participants.length >= 4) {
-          render();
-          return alert("剛剛第 4 位夥伴已經搶先登記滿額囉！");
+      try {
+        if (currentMode === "online" && firebaseBaseUrl) {
+          await fetchOnlineState();
+          if (state.participants.length >= state.targetCount) {
+            render();
+            return alert(`剛剛最後一位夥伴已經搶先登記滿額（${state.targetCount} 人）囉！`);
+          }
         }
+
+        if (state.participants.some(p => p.name === name)) {
+          return alert("這個名字已經有人使用了，請換一個暱稱！");
+        }
+
+        state.participants.push({
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          pin,
+          adj,
+          shipping
+        });
+
+        document.getElementById("inputName").value = "";
+        document.getElementById("inputPin").value = "";
+        document.getElementById("inputAdj").value = "";
+        document.getElementById("inputShipping").value = "";
+
+        await saveState();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎁 送出我的許願形容詞";
       }
-
-      state.participants.push({
-        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        pin,
-        adj,
-        shipping
-      });
-
-      document.getElementById("inputName").value = "";
-      document.getElementById("inputPin").value = "";
-      document.getElementById("inputAdj").value = "";
-      document.getElementById("inputShipping").value = "";
-
-      await saveState();
     }
 
     async function removeParticipant(id) {
@@ -492,14 +699,20 @@
         return;
       }
 
+      if (currentMode === "online" && firebaseBaseUrl) {
+        await fetchOnlineState();
+      }
       state.participants = state.participants.filter(p => p.id !== id);
       await saveState();
     }
 
-    // Derangement Shuffle (Guarantees no one draws themselves, and single cycle or valid derangement)
     async function executeSecretDraw() {
-      if (state.participants.length !== 4) {
-        alert("需要湊齊 4 位參加者才能抽籤喔！");
+      if (currentMode === "online" && firebaseBaseUrl) {
+        await fetchOnlineState();
+      }
+
+      if (state.participants.length !== state.targetCount) {
+        alert(`需要湊齊 ${state.targetCount} 位參加者才能抽籤喔！`);
         return;
       }
 
@@ -545,6 +758,7 @@
       document.getElementById("targetNameDisplay").textContent = receiver.name;
       document.getElementById("targetAdjDisplay").textContent = `「${receiver.adj}」`;
       document.getElementById("targetShippingDisplay").textContent = receiver.shipping;
+      document.getElementById("cardBudgetText").textContent = `NT$${state.budget}`;
       document.getElementById("unlockedCard").classList.remove("hidden");
       document.getElementById("revealPinInput").value = "";
     }
@@ -555,43 +769,64 @@
 
     async function resetRoomConfirm() {
       if (!confirm("確定要清空目前所有參加者與抽籤結果，重新開始嗎？")) return;
-      state = { participants: [], assignments: null, drawnAt: null };
+      const keepCount = state.targetCount || 4;
+      const keepBudget = state.budget ?? 800;
+      state = {
+        targetCount: keepCount,
+        budget: keepBudget,
+        participants: [],
+        assignments: null,
+        drawnAt: null
+      };
       hideTargetCard();
       await saveState();
     }
 
     function copyInviteText() {
+      updateShareUrlInBrowser();
       const shareUrl = window.location.href;
-      const text = `🎄 2026 聖誕交換禮物活動｜交換幸福計畫 🎁
+      const text = `🎄 聖誕交換禮物活動｜形容詞秘密配對計畫 🎁
 
 ` +
-        `💰 預算：NT$800 以下（全新不送二手）
+        `👥 人數：${state.targetCount} 人｜💰 預算：NT$${state.budget} 以下（全新不送二手）
 ` +
         `📝 規則：寫下一個「最近需要東西的形容詞」，不能直接講商品名！
 
 ` +
-        `👉 點開網址或輸入房間代碼【${roomCode}】一起匿名登記抽籤：
+        `👉 點開專屬雲端同步網址一起登記抽籤（房間代碼：${roomCode}）：
 ${shareUrl}`;
 
       navigator.clipboard.writeText(text).then(() => {
-        showRoomMsg("📋 邀請文案與房間代碼已複製！快貼到 LINE 群組吧！");
+        showRoomMsg("📋 專屬同步網址與邀請文案已複製！朋友點開網址就會自動連上同一個雲端房間！");
       }).catch(() => {
         prompt("請手動複製以下邀請訊息：", text);
       });
     }
 
     function render() {
+      syncSettingsInputs();
       const count = state.participants.length;
-      document.getElementById("participantCount").textContent = `${count} / 4 人`;
+      const targetCount = state.targetCount || 4;
+      const budget = state.budget ?? 800;
 
-      // Render 4 Slots
+      document.getElementById("badgeCount").textContent = targetCount;
+      document.getElementById("badgeBudget").textContent = `NT$${budget}`;
+      document.getElementById("ruleCountText").textContent = `${targetCount} 人`;
+      document.getElementById("ruleBudgetText").textContent = `NT$${budget} 以下`;
+      document.getElementById("ruleBudgetSmall").textContent = `NT$${budget}`;
+      document.getElementById("participantCount").textContent = `${count} / ${targetCount} 人`;
+
+      const locked = !!state.assignments;
+      document.getElementById("settingCountInput").disabled = locked;
+      document.getElementById("settingBudgetInput").disabled = locked;
+      document.getElementById("settingsLockHint").textContent = locked ? "已抽籤鎖定" : "抽籤前可隨時調整";
+
       const slotsGrid = document.getElementById("slotsGrid");
       slotsGrid.innerHTML = "";
 
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < targetCount; i++) {
         const p = state.participants[i];
         if (p) {
-          // Rule 4: Once all 4 adjectives are submitted (or even as they join), show adjectives openly!
           slotsGrid.innerHTML += `
             <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-center justify-between">
               <div>
@@ -620,7 +855,6 @@ ${shareUrl}`;
         }
       }
 
-      // Toggle Form / Draw Button / Reveal Section
       const registerBox = document.getElementById("registerBox");
       const drawActionBox = document.getElementById("drawActionBox");
       const revealSection = document.getElementById("revealSection");
@@ -630,7 +864,6 @@ ${shareUrl}`;
         drawActionBox.classList.add("hidden");
         revealSection.classList.remove("hidden");
 
-        // Populate select dropdown while preserving current selection
         const select = document.getElementById("revealUserSelect");
         const prevVal = select.value;
         select.innerHTML = state.participants
@@ -639,7 +872,7 @@ ${shareUrl}`;
         if (prevVal && state.participants.some(p => p.id === prevVal)) {
           select.value = prevVal;
         }
-      } else if (count >= 4) {
+      } else if (count >= targetCount) {
         registerBox.classList.add("hidden");
         drawActionBox.classList.remove("hidden");
         revealSection.classList.add("hidden");
